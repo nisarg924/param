@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Param: find government and private jobs</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="auth" class="auth" hidden>
+    <section class="intro">
+      <p class="brand">Param</p>
+      <h1>Government and private jobs, matched to you.</h1>
+      <p>Tell Param what you're looking for. It searches its job sources and shows each deadline,
+        source and official apply link.</p>
+      <p class="muted">Param is an AI assistant and can make mistakes. Always check the official notice.</p>
+    </section>
+    <form id="auth-form" class="card">
+      <h2 id="auth-title">Sign in</h2>
+      <label data-for="register">Name<input name="name" autocomplete="name" maxlength="80"></label>
+      <label data-for="login register verify forgot reset">Email<input name="email" type="email" autocomplete="email" required></label>
+      <label data-for="login register verify reset"><span id="password-label">Password</span><input name="password" type="password" maxlength="128"></label>
+      <label data-for="verify reset otp">6-digit code<input name="otp" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6"></label>
+      <label data-for="register" class="check"><input name="consent" type="checkbox"> <span>I agree that Param may store my profile and send my messages to an AI provider. I can delete my account anytime.</span></label>
+      <p id="auth-message" class="message" role="status"></p>
+      <button class="primary" id="auth-submit">Sign in</button>
+      <p class="links">
+        <button type="button" class="link" data-mode="login">Sign in</button>
+        <button type="button" class="link" data-mode="register">Create account</button>
+        <button type="button" class="link" data-mode="forgot">Forgot password</button>
+      </p>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header>
+      <span class="brand">Param</span>
+      <nav aria-label="Main">
+        <button data-view="chat">Chat</button>
+        <button data-view="jobs">Jobs</button>
+        <button data-view="saved">Saved</button>
+        <button data-view="applications">Applications</button>
+        <button data-view="profile">Profile</button>
+      </nav>
+      <button id="logout" class="link">Sign out</button>
+    </header>
+
+    <main>
+      <section id="chat" class="view chat" hidden>
+        <div id="log" class="log" role="log" aria-live="polite" aria-busy="false"></div>
+        <div id="confirm" class="confirm" hidden>
+          <span>Param is waiting for your answer</span>
+          <button class="primary" data-answer="Yes">Yes, go ahead</button>
+          <button data-answer="No">No, cancel</button>
+        </div>
+        <form id="chat-form">
+          <label class="sr" for="chat-input">Message Param</label>
+          <input id="chat-input" maxlength="2000" autocomplete="off" placeholder="e.g. Data analyst jobs in Pune">
+          <button class="primary">Send</button>
+        </form>
+        <p class="muted small">AI-generated replies. <button id="clear-chat" class="link">Clear conversation</button></p>
+      </section>
+
+      <section id="jobs" class="view" hidden>
+        <h1>Find jobs</h1>
+        <form id="search-form" class="filters">
+          <label>Role or keyword<input name="query" maxlength="200"></label>
+          <label>Location<input name="location" maxlength="120"></label>
+          <label>Sector<select name="sector"><option value="any">Any</option><option value="government">Government</option><option value="private">Private</option></select></label>
+          <label class="check"><input type="checkbox" name="remote"> <span>Remote only</span></label>
+          <button class="primary">Search</button>
+        </form>
+        <div id="jobs-list" aria-live="polite"></div>
+      </section>
+
+      <section id="saved" class="view" hidden><h1>Saved jobs</h1><div id="saved-list"></div></section>
+      <section id="applications" class="view" hidden><h1>Applications</h1><p class="muted">Param never applies for you. Apply on the official site, then update the status here.</p><div id="applications-list"></div></section>
+
+      <section id="profile" class="view" hidden>
+        <h1>Profile</h1>
+        <p id="identity" class="muted"></p>
+        <form id="profile-form" class="stack">
+          <label>Preferred roles (comma separated)<input name="preferred_roles"></label>
+          <label>Location<input name="location" maxlength="120"></label>
+          <label>Education<input name="education" maxlength="200"></label>
+          <label>Skills (comma separated)<input name="skills"></label>
+          <label>Years of experience<input name="experience_years" type="number" min="0" max="60"></label>
+          <label>Minimum salary (₹ per year)<input name="min_salary" type="number" min="0"></label>
+          <label>Job type<select name="job_type"><option value="any">Any</option><option value="full_time">Full time</option><option value="part_time">Part time</option><option value="contract">Contract</option><option value="internship">Internship</option></select></label>
+          <label>Sector<select name="sector"><option value="any">Any</option><option value="government">Government</option><option value="private">Private</option></select></label>
+          <label>Job alerts<select name="alert_frequency"><option value="none">Off</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></label>
+          <label class="check"><input type="checkbox" name="remote"> <span>Remote only</span></label>
+          <button class="primary">Save preferences</button>
+        </form>
+        <h2>WhatsApp</h2>
+        <form id="phone-form" class="stack">
+          <label>Phone with country code<input name="phone" type="tel" placeholder="+91" required></label>
+          <label>Code from WhatsApp<input name="otp" inputmode="numeric" pattern="\d{6}" maxlength="6"></label>
+          <div class="row"><button name="action" value="start">Send code</button><button name="action" value="verify" class="primary">Link number</button></div>
+        </form>
+        <h2>Delete account</h2>
+        <form id="delete-form" class="stack">
+          <p>This permanently erases your profile, conversations, saved jobs and applications.</p>
+          <label>Confirm with your password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="danger">Delete my account</button>
+        </form>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </div>
+</body>
+</html>

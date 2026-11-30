@@ -1,0 +1,56 @@
+x-app: &app
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://param:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/param
+    REDIS_URL: redis://redis:6379/0
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: param
+      POSTGRES_DB: param
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U param"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: alembic upgrade head
+    restart: "no"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: &ready
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    command: celery -A app.worker.celery_app worker --loglevel=INFO --concurrency=2
+    depends_on: *ready
+
+  beat:
+    <<: *app
+    command: celery -A app.worker.celery_app beat --loglevel=INFO --schedule=/tmp/celerybeat
+    depends_on: *ready
+
+volumes:
+  pgdata:
+  redisdata:
